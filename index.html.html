@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>食品發酵學｜18 週互動課程地圖與單元網站平台</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: #FAF7F2;
+      color: #1F1A17;
+    }
+    .week-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .week-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(120, 53, 15, 0.1);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2 rounded-xl bg-stone-900 px-4 py-3 text-sm font-medium text-amber-50 shadow-xl">
+    <i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-400"></i>
+    <span id="toast-msg">已儲存</span>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-amber-900/15 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-800 to-amber-950 text-amber-50 shadow-sm">
+          <i data-lucide="book-open" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-stone-900 sm:text-lg">食品發酵學｜18 週互動課程平台</h1>
+          <p class="text-xs text-stone-500">Part 1 – Part 7 完整章節架構 × 單週互動網站入口</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-toggle-teacher" class="inline-flex items-center gap-1.5 rounded-lg border border-amber-900/20 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition">
+          <i data-lucide="wrench" class="h-3.5 w-3.5"></i>
+          <span id="teacher-mode-label">教師管理模式：關</span>
+        </button>
+        <button type="button" id="btn-publish-html" class="hidden inline-flex items-center gap-1.5 rounded-lg bg-amber-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-800 transition shadow-sm">
+          <i data-lucide="download" class="h-3.5 w-3.5"></i>
+          下載最新 index.html (給 GitHub Pages)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <!-- Hero / Progress Overview -->
+    <section class="rounded-2xl border border-amber-900/15 bg-gradient-to-br from-amber-950 via-amber-900 to-stone-900 p-6 text-amber-50 shadow-md">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-7 space-y-2.5">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-semibold text-amber-200 border border-amber-300/20">
+            <i data-lucide="graduation-cap" class="h-3.5 w-3.5"></i>
+            大學部 18 週學期課程總覽
+          </span>
+          <h2 class="text-xl font-bold sm:text-2xl">從微生物基礎到現代發酵工程的互動學習地圖</h2>
+          <p class="text-xs sm:text-sm text-amber-100/85 leading-relaxed">
+            本平台整合七大篇（Part 1 – Part 7）、十五章完整課綱與頁碼索引。點選各週單元即可檢視章節重點、標記學習進度，或直接開啟該週專屬的互動模擬網站。教師可開啟右上角「教師管理模式」逐週填入網站連結並下載更新後的 <code class="rounded bg-black/30 px-1.5 py-0.5 text-amber-200">index.html</code> 發布至 GitHub Pages。
+          </p>
+        </div>
+
+        <div class="lg:col-span-5 grid grid-cols-3 gap-3">
+          <div class="rounded-xl bg-white/10 p-3.5 backdrop-blur border border-white/10">
+            <div class="text-[11px] text-amber-200">已上線互動網站</div>
+            <div class="mt-1 text-2xl font-bold"><span id="stat-live">1</span><span class="text-xs font-normal text-amber-200/80"> / 18 週</span></div>
+          </div>
+          <div class="rounded-xl bg-white/10 p-3.5 backdrop-blur border border-white/10">
+            <div class="text-[11px] text-amber-200">我的學習進度</div>
+            <div class="mt-1 text-2xl font-bold"><span id="stat-done">0</span><span class="text-xs font-normal text-amber-200/80"> / 18 週</span></div>
+          </div>
+          <div class="rounded-xl bg-white/10 p-3.5 backdrop-blur border border-white/10">
+            <div class="text-[11px] text-amber-200">課程總章節</div>
+            <div class="mt-1 text-2xl font-bold">15 <span class="text-xs font-normal text-amber-200/80">章 / 7 篇</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Teacher Mode Banner -->
+    <section id="teacher-banner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-start gap-2.5">
+          <i data-lucide="info" class="h-5 w-5 text-amber-700 shrink-0 mt-0.5"></i>
+          <div>
+            <p class="font-bold">教師管理模式已啟用</p>
+            <p class="text-xs text-amber-900/80 mt-0.5">點擊下方任一週次卡片的「編輯網站與內容」，即可貼上該週 GitHub Pages 網址、調整狀態（已上線 / 建置中 / 未開放）或修改課前任務。全部編輯完畢後，點右上角<strong>「下載最新 index.html」</strong>覆蓋上傳到 GitHub Pages，學生端就會同步更新。</p>
+          </div>
+        </div>
+        <button type="button" id="btn-reset-course" class="rounded-lg border border-amber-900/20 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100">
+          還原預設課綱
+        </button>
+      </div>
+    </section>
+
+    <!-- Filter & Search Bar -->
+    <section class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm space-y-3">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400"></i>
+          <input id="search-input" type="text" placeholder="搜尋週次、章節名稱、發酵食品或作者（如：醬油、乳酸菌、林俊杰）..." class="w-full rounded-xl border border-stone-200 bg-stone-50 py-2 pl-9 pr-4 text-xs sm:text-sm focus:border-amber-700 focus:bg-white focus:outline-none" />
+        </div>
+        <div class="flex items-center gap-2 text-xs text-stone-500">
+          <span>狀態篩選：</span>
+          <select id="status-filter" class="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-medium text-stone-700 focus:outline-none">
+            <option value="all">全部週次</option>
+            <option value="live">僅看已上線網站</option>
+            <option value="draft">建置中</option>
+            <option value="upcoming">尚未開放</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Part Filter Pills -->
+      <div id="part-filters" class="flex flex-wrap gap-1.5 pt-1">
+        <button type="button" data-part="all" class="part-pill rounded-full px-3 py-1 text-xs font-semibold bg-amber-900 text-white">全部 (1–18週)</button>
+        <button type="button" data-part="Part 1" class="part-pill rounded-full px-3 py-1 text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-amber-100">Part 1 發酵的概念</button>
+        <button type="button" data-part="Part 2" class="part-pill rounded-full px-3 py-1 text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-amber-100">Part 2 酒精發酵</button>
+        <button type="button" data-part="Part 3" class="part-pill rounded-full px-3 py-1 text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-amber-100">Part 3 乳酸發酵</button>
+        <button type="button" data-part="Part 4" class="part-pill rounded-full px-3 py-1 text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-amber-100">Part 4 醋酸發酵</button>
+        <button type="button" data-part="Part 5" class="part-pill rounded-full px-3 py-1 text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-amber-100">Part 5 傳統發酵食品</button>
+        <button type="button" data-part="Part 6" class="part-pill rounded-full px-3 py-1 text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-amber-100">Part 6 呈味劑</button>
+        <button type="button" data-part="Part 7" class="part-pill rounded-full px-3 py-1 text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-amber-100">Part 7 現代技術應用</button>
+      </div>
+    </section>
+
+    <!-- 18-Week Grid -->
+    <section id="weeks-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <!-- Cards rendered by JS -->
+    </section>
+  </main>
+
+  <!-- Detail / Edit Modal -->
+  <div id="week-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl border border-stone-200">
+      <div class="sticky top-0 flex items-center justify-between border-b border-stone-100 bg-white px-5 py-4">
+        <div class="flex items-center gap-2">
+          <span id="modal-week-badge" class="rounded-lg bg-amber-900 px-2.5 py-1 text-xs font-bold text-white">Week 1</span>
+          <span id="modal-part-badge" class="rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">Part 1</span>
+        </div>
+        <button type="button" id="btn-close-modal" class="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <div>
+          <h3 id="modal-title" class="text-lg font-bold text-stone-900"></h3>
+          <p id="modal-authors" class="mt-1 text-xs font-medium text-stone-500"></p>
+        </div>
+
+        <!-- Textbook Sections Table -->
+        <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-stone-600 mb-2.5">課本章節與頁碼索引</h4>
+          <ul id="modal-sections" class="space-y-1.5 text-xs sm:text-sm text-stone-700">
+            <!-- populated by JS -->
+          </ul>
+        </div>
+
+        <!-- Student Action / Link Area -->
+        <div id="modal-student-box" class="rounded-xl border border-amber-900/15 bg-amber-50/60 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-950">本週互動學習網站與課前指引</span>
+            <span id="modal-status-pill" class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"></span>
+          </div>
+          <p id="modal-note-display" class="text-xs sm:text-sm text-stone-700 leading-relaxed"></p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <a id="modal-open-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-900 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-800 transition">
+              <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
+              開啟本週互動網站
+            </a>
+            <button type="button" id="modal-toggle-done" class="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition">
+              <i data-lucide="check-square" class="h-3.5 w-3.5"></i>
+              <span id="modal-done-text">標記為已完成學習</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Teacher Edit Form (Visible in Teacher Mode) -->
+        <form id="teacher-edit-form" class="hidden rounded-xl border border-amber-300 bg-amber-50/40 p-4 space-y-3.5">
+          <div class="flex items-center gap-2 text-xs font-bold text-amber-900">
+            <i data-lucide="edit-3" class="h-4 w-4"></i>
+            <span>編輯本週課程網站設定</span>
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">開放狀態</label>
+              <select id="edit-status" class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs">
+                <option value="live">已上線 (Live)</option>
+                <option value="draft">建置中 (Draft)</option>
+                <option value="upcoming">尚未開放 (Upcoming)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">互動網站連結 (URL)</label>
+              <input id="edit-url" type="url" placeholder="https://帳號.github.io/soy-sauce-lab/" class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">課前導讀／本週互動任務說明</label>
+            <textarea id="edit-note" rows="2" class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs" placeholder="例如：請先操作醬油發酵數據實驗室，觀察第 60 天與第 180 天胺基態氮差異..."></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-900 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-800">
+              <i data-lucide="save" class="h-3.5 w-3.5"></i>
+              儲存本週設定
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* __COURSE_DATA_START__ */
+    const DEFAULT_WEEKS = [
+      {
+        week: 1,
+        part: 'Part 1',
+        partTitle: '發酵的概念',
+        chapter: '第一章 緒論',
+        authors: '周正俊',
+        sections: [
+          { name: '第一節 食品發酵的定義與相關微生物', page: '1-2' },
+          { name: '第二節 自然發酵與菌酛發酵', page: '1-6' },
+          { name: '第三節 食品發酵的原理與控制方法', page: '1-9' }
+        ],
+        status: 'draft',
+        url: '',
+        note: '認識食品發酵的定義、常見有益微生物（酵母菌、乳酸菌、麴菌）及自然發酵與菌酛接種控制概念。'
+      },
+      {
+        week: 2,
+        part: 'Part 2',
+        partTitle: '酒精發酵',
+        chapter: '第二章 啤酒釀造',
+        authors: '廖萱蓉、丘志威★、陳邦元★',
+        sections: [
+          { name: '第一節 原理與相關微生物', page: '2-3' },
+          { name: '第二節 加工步驟', page: '2-7' },
+          { name: '第三節 釀造過程中的變化★', page: '2-13' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '掌握麥芽糖化、啤酒花煮沸及上面/下面發酵酵母於釀造過程中的糖度與酒精變化。'
+      },
+      {
+        week: 3,
+        part: 'Part 2',
+        partTitle: '酒精發酵',
+        chapter: '第三章 葡萄酒釀造',
+        authors: '廖萱蓉、丘志威、陳邦元',
+        sections: [
+          { name: '第一節 原理與相關微生物', page: '3-3' },
+          { name: '第二節 加工步驟', page: '3-5' },
+          { name: '第三節 釀造過程中的變化', page: '3-9' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '比較紅白葡萄酒製程差異、二氧化硫抑菌控制及蘋果酸-乳酸發酵 (MLF) 機制。'
+      },
+      {
+        week: 4,
+        part: 'Part 2',
+        partTitle: '酒精發酵',
+        chapter: '第四章 發泡酒、波特酒與雪莉酒',
+        authors: '丘志威、陳邦元',
+        sections: [
+          { name: '第一節 發泡酒', page: '4-3' },
+          { name: '第二節 波特酒與雪莉酒', page: '4-7' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '探討香檳瓶內二次發酵、加烈葡萄酒的酒精強化時機與索雷拉 (Solera) 熟成系統。'
+      },
+      {
+        week: 5,
+        part: 'Part 2',
+        partTitle: '酒精發酵',
+        chapter: '第五章 白蘭地與威士忌',
+        authors: '黃中宜',
+        sections: [
+          { name: '第一節 白蘭地', page: '5-3' },
+          { name: '第二節 威士忌', page: '5-10' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '了解蒸餾酒之發酵醪製備、壺式與連續式蒸餾原理，以及橡木桶陳年風味變化。'
+      },
+      {
+        week: 6,
+        part: 'Part 2',
+        partTitle: '酒精發酵',
+        chapter: '第六章 高粱酒、米酒、紹興酒及日本清酒',
+        authors: '林俊杰',
+        sections: [
+          { name: '第一節 高粱酒', page: '6-3' },
+          { name: '第二節 米酒', page: '6-15' },
+          { name: '第三節 紹興酒', page: '6-21' },
+          { name: '第四節 日本清酒', page: '6-28' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '比較東方固態發酵（高粱酒）、半固態與並行複發酵（紹興酒、清酒）的糖化與酒化協同作用。'
+      },
+      {
+        week: 7,
+        part: 'Part 3',
+        partTitle: '乳酸發酵',
+        chapter: '第七章 發酵蔬菜製品',
+        authors: '方繼▲、林美吟■、游若篍●',
+        sections: [
+          { name: '第一節 原理與相關微生物▲', page: '7-3' },
+          { name: '第二節 加工步驟■▲●', page: '7-15' },
+          { name: '第三節 發酵過程中的變化▲', page: '7-32' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '分析泡菜、酸菜發酵中乳酸菌相演替、食鹽滲透壓控制與 pH 下降曲線。'
+      },
+      {
+        week: 8,
+        part: 'Part 3',
+        partTitle: '乳酸發酵',
+        chapter: '第八章 乳品發酵',
+        authors: '丘志威、楊珺堯',
+        sections: [
+          { name: '第一節 原理與相關微生物', page: '8-3' },
+          { name: '第二節 加工步驟', page: '8-11' },
+          { name: '第三節 發酵過程中的變化', page: '8-20' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '學習優格、乾酪與發酵乳中乳糖代謝、酪蛋白凝乳機制及雙乙醯等風味物質生成。'
+      },
+      {
+        week: 9,
+        part: 'Part 3',
+        partTitle: '期中評量與綜合複習',
+        chapter: '期中考週｜酒精與乳酸發酵統整',
+        authors: '授課教師設計',
+        sections: [
+          { name: 'Part 1–Part 3 重點回顧與期中測驗', page: '綜合單元' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '期中評量週：可在此掛載線上期中測驗或分組專題說明頁面。'
+      },
+      {
+        week: 10,
+        part: 'Part 3',
+        partTitle: '乳酸發酵',
+        chapter: '第九章 發酵肉品',
+        authors: '潘崇良、劉昌樹',
+        sections: [
+          { name: '第一節 原理與相關微生物', page: '9-3' },
+          { name: '第二節 加工步驟', page: '9-13' },
+          { name: '第三節 發酵過程中的變化', page: '9-19' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '探討發酵香腸與火腿中乳酸菌酸化、亞硝酸鹽發色與水活性控制之安全性。'
+      },
+      {
+        week: 11,
+        part: 'Part 4',
+        partTitle: '醋酸發酵',
+        chapter: '第十章 食醋的釀造',
+        authors: '林世斌',
+        sections: [
+          { name: '第一節 原理與相關微生物', page: '10-3' },
+          { name: '第二節 加工步驟', page: '10-19' },
+          { name: '第三節 發酵過程中的變化', page: '10-33' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '探討醋酸菌好氧氧化乙醇為乙酸的代謝路徑、靜置法與深層通氣速釀法之比較。'
+      },
+      {
+        week: 12,
+        part: 'Part 5',
+        partTitle: '傳統發酵食品',
+        chapter: '第十一章 常見的東方發酵食品（上）',
+        authors: '馮淑慧◎、郭倫甄☆、周正俊★',
+        sections: [
+          { name: '第一節 醬油◎', page: '11-3' },
+          { name: '第二節 味噌◎', page: '11-9' },
+          { name: '第三節 豆瓣醬☆', page: '11-11' },
+          { name: '第四節 豆腐乳★', page: '11-13' }
+        ],
+        status: 'live',
+        url: './soy_sauce_fermentation.html',
+        note: '【已建立示範網站】搭配「醬油發酵數據實驗室」，模擬 180–365 天日曝與 CNS 423 胺基態氮／總氮評級（若部署至 GitHub Pages，請將醬油網頁一併放入或改成該網頁的完整 URL）。'
+      },
+      {
+        week: 13,
+        part: 'Part 5',
+        partTitle: '傳統發酵食品',
+        chapter: '第十一章 常見的東方發酵食品（下）',
+        authors: '潘崇良△、周正俊★、郭倫甄☆、潘子明▲',
+        sections: [
+          { name: '第五節 天貝△', page: '11-21' },
+          { name: '第六節 納豆△', page: '11-26' },
+          { name: '第七節 甜酒釀★☆', page: '11-32' },
+          { name: '第八節 甜麵醬☆', page: '11-36' },
+          { name: '第九節 紅麴▲', page: '11-38' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '比較納豆枯草桿菌、天貝少孢根黴及紅麴菌（Monacolin K 與橘黴素控制）之發酵特性。'
+      },
+      {
+        week: 14,
+        part: 'Part 6',
+        partTitle: '呈味劑',
+        chapter: '第十二章 鮮味劑',
+        authors: '許清森',
+        sections: [
+          { name: '第一節 鮮味的來源及重要性', page: '12-3' },
+          { name: '第二節 麩胺酸', page: '12-9' },
+          { name: '第三節 呈味性核苷酸', page: '12-22' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '認識味精 (MSG) 發酵菌株代謝調控及 I+G 呈味性核苷酸之鮮味相乘效應。'
+      },
+      {
+        week: 15,
+        part: 'Part 7',
+        partTitle: '現代技術應用',
+        chapter: '第十三章 傳統與現代發酵技術',
+        authors: '黃進發',
+        sections: [
+          { name: '第一節 發酵技術之發展', page: '13-3' },
+          { name: '第二節 培養基的選擇與滅菌', page: '13-6' },
+          { name: '第三節 菌種的製備與保存', page: '13-14' },
+          { name: '第四節 代謝工程與發酵技術', page: '13-19' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '學習工業培養基滅菌計算、菌種冷凍乾燥保存及現代基因/代謝工程策略。'
+      },
+      {
+        week: 16,
+        part: 'Part 7',
+        partTitle: '現代技術應用',
+        chapter: '第十四章 發酵設備與製程控制',
+        authors: '黃進發',
+        sections: [
+          { name: '第一節 培養裝置與發酵槽設計', page: '14-3' },
+          { name: '第二節 空氣除菌技術', page: '14-11' },
+          { name: '第三節 通氣與攪拌', page: '14-12' },
+          { name: '第四節 發酵產程的控制', page: '14-14' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '掌握發酵槽結構、kLa 溶氧傳質係數、泡沫控制與線上感測自動化監控。'
+      },
+      {
+        week: 17,
+        part: 'Part 7',
+        partTitle: '現代技術應用',
+        chapter: '第十五章 益生菌體與機能成分之發酵技術',
+        authors: '黃進發',
+        sections: [
+          { name: '第一節 常見益生菌體–乳酸菌、酵母菌與菇類菌絲體', page: '15-4' },
+          { name: '第二節 機能成分–抑菌素、抗氧化物質與多醣體', page: '15-15' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '探索高密度益生菌培養、樟芝/靈芝菌絲體液態發酵及機能性多醣體產程。'
+      },
+      {
+        week: 18,
+        part: 'Part 7',
+        partTitle: '期末專題與總結',
+        chapter: '期末考週｜發酵產品設計與成果發表',
+        authors: '授課教師設計',
+        sections: [
+          { name: '全學期發酵製程專題簡報與期末評量', page: '綜合單元' }
+        ],
+        status: 'upcoming',
+        url: '',
+        note: '期末成果發表週：可連結至學生分組專題展示牆或期末線上評量網站。'
+      }
+    ];
+    /* __COURSE_DATA_END__ */
+
+    const STORAGE_KEY_WEEKS = 'fermentation_course_weeks_v1';
+    const STORAGE_KEY_DONE = 'fermentation_student_done_v1';
+
+    let weeksData = [];
+    let doneWeeks = [];
+    let state = {
+      partFilter: 'all',
+      statusFilter: 'all',
+      search: '',
+      teacherMode: false,
+      activeWeek: null
+    };
+
+    function loadStorage() {
+      try {
+        const savedWeeks = localStorage.getItem(STORAGE_KEY_WEEKS);
+        weeksData = savedWeeks ? JSON.parse(savedWeeks) : structuredClone(DEFAULT_WEEKS);
+      } catch (e) {
+        weeksData = structuredClone(DEFAULT_WEEKS);
+      }
+      try {
+        const savedDone = localStorage.getItem(STORAGE_KEY_DONE);
+        doneWeeks = savedDone ? JSON.parse(savedDone) : [];
+      } catch (e) {
+        doneWeeks = [];
+      }
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_WEEKS, JSON.stringify(weeksData));
+        localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify(doneWeeks));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    function getStatusMeta(status) {
+      if (status === 'live') return { label: '已上線', cls: 'bg-emerald-100 text-emerald-900 border border-emerald-200' };
+      if (status === 'draft') return { label: '建置中', cls: 'bg-amber-100 text-amber-900 border border-amber-200' };
+      return { label: '尚未開放', cls: 'bg-stone-100 text-stone-600 border border-stone-200' };
+    }
+
+    function updateStats() {
+      const liveCount = weeksData.filter(w => w.status === 'live').length;
+      document.getElementById('stat-live').textContent = liveCount;
+      document.getElementById('stat-done').textContent = doneWeeks.length;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('weeks-grid');
+      const q = state.search.trim().toLowerCase();
+
+      const filtered = weeksData.filter(w => {
+        if (state.partFilter !== 'all' && w.part !== state.partFilter) return false;
+        if (state.statusFilter !== 'all' && w.status !== state.statusFilter) return false;
+        if (q) {
+          const text = `${w.week} ${w.part} ${w.partTitle} ${w.chapter} ${w.authors} ${w.note} ${w.sections.map(s => s.name).join(' ')}`.toLowerCase();
+          if (!text.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-stone-300 bg-white py-12 text-center text-sm text-stone-500">找不到符合條件的課程週次，請調整搜尋關鍵字或篩選條件。</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(w => {
+        const st = getStatusMeta(w.status);
+        const isDone = doneWeeks.includes(w.week);
+        const hasUrl = Boolean(w.url && w.url.trim());
+
+        return `
+          <article class="week-card flex flex-col justify-between rounded-2xl border ${isDone ? 'border-emerald-300 bg-emerald-50/20' : 'border-stone-200 bg-white'} p-5 shadow-sm">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-1.5">
+                  <span class="rounded-lg bg-amber-900 px-2.5 py-1 text-xs font-bold text-white">第 ${w.week} 週</span>
+                  <span class="rounded-lg bg-stone-100 px-2 py-1 text-[11px] font-semibold text-stone-600">${w.part}</span>
+                </div>
+                <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${st.cls}">${st.label}</span>
+              </div>
+
+              <h3 class="text-base font-bold text-stone-900 leading-snug">${w.chapter}</h3>
+              <p class="mt-1 text-xs text-stone-500">作者：${w.authors}</p>
+
+              <ul class="mt-3 space-y-1 text-xs text-stone-600">
+                ${w.sections.slice(0, 3).map(s => `<li class="flex justify-between gap-2 truncate"><span class="truncate">• ${s.name}</span><span class="shrink-0 text-stone-400">${s.page}</span></li>`).join('')}
+                ${w.sections.length > 3 ? `<li class="text-[11px] text-amber-800 font-medium">+ 還有 ${w.sections.length - 3} 個小節...</li>` : ''}
+              </ul>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+              <button type="button" data-open-week="${w.week}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-900 hover:text-amber-700">
+                <i data-lucide="${state.teacherMode ? 'edit-3' : 'layers'}" class="h-3.5 w-3.5"></i>
+                ${state.teacherMode ? '編輯網站與內容' : '查看詳情與小節'}
+              </button>
+
+              <div class="flex items-center gap-1.5">
+                ${isDone ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700"><i data-lucide="check" class="h-3.5 w-3.5"></i>已讀</span>` : ''}
+                ${hasUrl ? `<a href="${w.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-lg bg-amber-900 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-amber-800 transition">前往網站 <i data-lucide="arrow-up-right" class="h-3 w-3"></i></a>` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openModal(weekNum) {
+      const w = weeksData.find(item => item.week === weekNum);
+      if (!w) return;
+      state.activeWeek = weekNum;
+
+      document.getElementById('modal-week-badge').textContent = `第 ${w.week} 週`;
+      document.getElementById('modal-part-badge').textContent = `${w.part}｜${w.partTitle}`;
+      document.getElementById('modal-title').textContent = w.chapter;
+      document.getElementById('modal-authors').textContent = `章節作者：${w.authors}`;
+
+      document.getElementById('modal-sections').innerHTML = w.sections.map(s => `
+        <li class="flex items-center justify-between gap-3 border-b border-stone-200/60 pb-1.5 last:border-none last:pb-0">
+          <span>${s.name}</span>
+          <span class="shrink-0 rounded bg-white px-2 py-0.5 text-xs font-mono text-stone-500 border border-stone-200">p. ${s.page}</span>
+        </li>
+      `).join('');
+
+      const st = getStatusMeta(w.status);
+      const pill = document.getElementById('modal-status-pill');
+      pill.textContent = st.label;
+      pill.className = `rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${st.cls}`;
+
+      document.getElementById('modal-note-display').textContent = w.note || '尚無額外導讀說明。';
+
+      const openLink = document.getElementById('modal-open-link');
+      if (w.url && w.url.trim()) {
+        openLink.href = w.url;
+        openLink.classList.remove('hidden');
+      } else {
+        openLink.classList.add('hidden');
+      }
+
+      const isDone = doneWeeks.includes(w.week);
+      document.getElementById('modal-done-text').textContent = isDone ? '已完成學習（點擊取消）' : '標記為已完成學習';
+
+      // Teacher form
+      const form = document.getElementById('teacher-edit-form');
+      if (state.teacherMode) {
+        form.classList.remove('hidden');
+        document.getElementById('edit-status').value = w.status;
+        document.getElementById('edit-url').value = w.url || '';
+        document.getElementById('edit-note').value = w.note || '';
+      } else {
+        form.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('week-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('week-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.activeWeek = null;
+    }
+
+    function exportUpdatedHtml() {
+      const docClone = document.documentElement.cloneNode(true);
+      // Reset runtime UI state in exported HTML so students see clean view
+      const modalEl = docClone.querySelector('#week-modal');
+      if (modalEl) { modalEl.classList.add('hidden'); modalEl.classList.remove('flex'); }
+      const bannerEl = docClone.querySelector('#teacher-banner');
+      if (bannerEl) bannerEl.classList.add('hidden');
+      const pubBtn = docClone.querySelector('#btn-publish-html');
+      if (pubBtn) pubBtn.classList.add('hidden');
+      const modeLabel = docClone.querySelector('#teacher-mode-label');
+      if (modeLabel) modeLabel.textContent = '教師管理模式：關';
+      const gridEl = docClone.querySelector('#weeks-grid');
+      if (gridEl) gridEl.innerHTML = '';
+
+      let htmlString = '<!DOCTYPE html>\n' + docClone.outerHTML;
+      const startMarker = '/* __COURSE_DATA_START__ */';
+      const endMarker = '/* __COURSE_DATA_END__ */';
+      const startIdx = htmlString.indexOf(startMarker);
+      const endIdx = htmlString.indexOf(endMarker);
+
+      if (startIdx !== -1 && endIdx !== -1) {
+        const replacement = `${startMarker}\n    const DEFAULT_WEEKS = ${JSON.stringify(weeksData, null, 2)};\n    `;
+        htmlString = htmlString.slice(0, startIdx) + replacement + htmlString.slice(endIdx);
+      }
+
+      const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載最新 index.html，可直接上傳至 GitHub Pages');
+    }
+
+    // ---- Init & Events ----
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      updateStats();
+      renderGrid();
+
+      document.getElementById('search-input').addEventListener('input', e => {
+        state.search = e.target.value;
+        renderGrid();
+      });
+
+      document.getElementById('status-filter').addEventListener('change', e => {
+        state.statusFilter = e.target.value;
+        renderGrid();
+      });
+
+      document.querySelectorAll('.part-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.partFilter = btn.dataset.part;
+          document.querySelectorAll('.part-pill').forEach(b => {
+            const active = b.dataset.part === state.partFilter;
+            b.className = active
+              ? 'part-pill rounded-full px-3 py-1 text-xs font-semibold bg-amber-900 text-white'
+              : 'part-pill rounded-full px-3 py-1 text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-amber-100';
+          });
+          renderGrid();
+        });
+      });
+
+      document.getElementById('weeks-grid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-open-week]');
+        if (btn) {
+          openModal(parseInt(btn.dataset.openWeek, 10));
+        }
+      });
+
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      document.getElementById('week-modal').addEventListener('click', e => {
+        if (e.target.id === 'week-modal') closeModal();
+      });
+
+      document.getElementById('modal-toggle-done').addEventListener('click', () => {
+        if (!state.activeWeek) return;
+        const idx = doneWeeks.indexOf(state.activeWeek);
+        if (idx === -1) doneWeeks.push(state.activeWeek);
+        else doneWeeks.splice(idx, 1);
+        saveStorage();
+        updateStats();
+        renderGrid();
+        openModal(state.activeWeek);
+      });
+
+      document.getElementById('btn-toggle-teacher').addEventListener('click', () => {
+        state.teacherMode = !state.teacherMode;
+        document.getElementById('teacher-mode-label').textContent = state.teacherMode ? '教師管理模式：開' : '教師管理模式：關';
+        document.getElementById('teacher-banner').classList.toggle('hidden', !state.teacherMode);
+        document.getElementById('btn-publish-html').classList.toggle('hidden', !state.teacherMode);
+        renderGrid();
+        showToast(state.teacherMode ? '已切換至教師管理模式' : '已切換回學生瀏覽模式');
+      });
+
+      document.getElementById('teacher-edit-form').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!state.activeWeek) return;
+        const w = weeksData.find(item => item.week === state.activeWeek);
+        if (!w) return;
+        w.status = document.getElementById('edit-status').value;
+        w.url = document.getElementById('edit-url').value.trim();
+        w.note = document.getElementById('edit-note').value.trim();
+        saveStorage();
+        updateStats();
+        renderGrid();
+        openModal(state.activeWeek);
+        showToast(`已儲存第 ${w.week} 週網站設定`);
+      });
+
+      document.getElementById('btn-publish-html').addEventListener('click', exportUpdatedHtml);
+
+      document.getElementById('btn-reset-course').addEventListener('click', () => {
+        weeksData = structuredClone(DEFAULT_WEEKS);
+        saveStorage();
+        updateStats();
+        renderGrid();
+        showToast('已還原為預設 18 週課綱');
+      });
+    });
+  </script>
+</body>
+</html>
